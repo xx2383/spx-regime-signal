@@ -6,6 +6,7 @@ model in the paper "Regime-Aware Asset Allocation" (code: [regime-aware-allocati
 | File | Contents |
 |---|---|
 | `SP500_positions.csv` | Updated with the page: S&P 500 total-return index, 2007-01-03 to the latest close |
+| `VBMFX_positions.csv` | Updated with the page: bond leg of the [allocation page](../allocation.html), Vanguard Total Bond Market Index Fund (dividend-adjusted, i.e. total return), same columns with `VBMFX_` in place of `SP500_` |
 
 Columns of `SP500_positions.csv`:
 
@@ -20,5 +21,5 @@ The model matches the paper's except for one input: the bond leg of the equity-b
 Bloomberg U.S. Aggregate index the paper uses is not publicly available), so these positions are close to, but not
 exactly, the paper's (about 97% of the main-position days agree over 2007-2025-08).
 
-`SPX_positions.csv`, `VBMFX_positions.csv` and `USD_positions.csv` are older static exports from an earlier version
-of this project and are no longer updated.
+The bond signal uses the paper's AGG model settings on VBMFX (the Bloomberg index is not publicly available). It is weaker than
+the paper's: over 2007-2025-08 its Sharpe ratio is about 0.36, no better than holding the fund (0.35).
