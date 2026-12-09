@@ -374,7 +374,7 @@ canvas { width: 100%; display: block; }
   <div class="facts">
     <div class="fact"><div class="k">Position</div><div class="v" id="positionFact">1 (hold the index)</div></div>
     <div class="fact"><div class="k">Model last retrained</div><div class="v">2026-07-01</div></div>
-    <div class="fact"><div class="k">Signal generated</div><div class="v">2026-12-09 05:20:52</div></div>
+    <div class="fact"><div class="k">Signal generated</div><div class="v">2026-12-09 05:29:55</div></div>
   </div>
 
   <div class="backtest-toggle-row">
@@ -410,7 +410,7 @@ canvas { width: 100%; display: block; }
     </div>
     <div class="chart-wrap">
       <div class="chart-label">
-        <span id="btChartLabel">CUMULATIVE RETURN &middot; 2007-01-03 &ndash; 2026-12-08</span>
+        <span id="btChartLabel">CUMULATIVE RETURN (LOG SCALE) &middot; 2007-01-03 &ndash; 2026-12-08</span>
         <span class="legend">
           <span><span class="sw" style="background:var(--ink-soft)"></span>S&amp;P 500</span>
           <span><span class="sw" style="background:var(--accent)"></span>Strategy</span>
@@ -423,7 +423,7 @@ canvas { width: 100%; display: block; }
   <div class="note">Every point in the history is a genuine walk-forward forecast: the model is refit every six months and each day's forecast uses only information available at that date's close. The main signal confirms the model's forecast over five consecutive days before the position changes.</div>
   <div class="footer">
     Jump-model regime classifier (penalized K-means &rarr; XGBoost) &middot; S&amp;P 500 total return, VIX and VBMFX via yfinance and the paper's frozen data (see About for how this differs slightly from the paper) &middot; T10Y2Y, DGS2, DGS3MO via FRED<br>
-    Full walk-forward history last rebuilt 2026-12-09 05:20:52 &middot; backtest metrics computed 2026-12-09 05:21:26<br>
+    Full walk-forward history last rebuilt 2026-12-09 05:29:55 &middot; backtest metrics computed 2026-12-09 05:30:41<br>
     Position/return data: <a href="data/SP500_positions.csv">S&amp;P 500 (CSV)</a>
   </div>
 </div>
@@ -556,11 +556,13 @@ function drawSeries(ctx, cssW, cssH, data, opts) {
   if (m < 2) return null;
 
   const prices = data.map(h => h.SP500);
-  const lo = Math.min(...prices), hi = Math.max(...prices);
-  const pad = (hi - lo) * 0.08 || 1;
+  // log scale: equal percentage moves take equal height
+  const logs = prices.map(Math.log);
+  const lo = Math.min(...logs), hi = Math.max(...logs);
+  const pad = (hi - lo) * 0.08 || 0.01;
   const yMin = lo - pad, yMax = hi + pad;
   const x = i => padL + (i / (m - 1)) * plotW;
-  const y = v => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+  const y = v => padT + (1 - (Math.log(v) - yMin) / (yMax - yMin)) * plotH;
 
   ctx.clearRect(0, 0, cssW, cssH);
 
@@ -908,20 +910,30 @@ function drawBacktestChart(data) {
   const m = data.length;
   const padL = 4, padR = 4, padT = 10, padB = 20;
   const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
-  const vals = data.flatMap(d => [d.Index_Cum, d.Strategy_Cum]);
+  const vals = data.flatMap(d => [d.Index_Cum, d.Strategy_Cum]).map(Math.log);
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const pad = (hi - lo) * 0.06 || 0.1;
-  const yMin = Math.max(0, lo - pad), yMax = hi + pad;
+  const pad = (hi - lo) * 0.06 || 0.01;
+  const yMin = lo - pad, yMax = hi + pad;
   const x = i => padL + (i / (m - 1)) * plotW;
-  const y = v => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+  const y = v => padT + (1 - (Math.log(v) - yMin) / (yMax - yMin)) * plotH;
 
   ctx.clearRect(0, 0, cssW, cssH);
+  // log-scale gridlines labelled with the wealth multiple (growth of 1)
+  const nice = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50];
+  const fine = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20];
+  let ticks = nice.filter(v => Math.log(v) > yMin && Math.log(v) < yMax);
+  if (ticks.length < 3) ticks = fine.filter(v => Math.log(v) > yMin && Math.log(v) < yMax);
+  const step = Math.ceil(ticks.length / 5); ticks = ticks.filter((_, i) => i % step === 0);
   ctx.strokeStyle = c.line;
   ctx.lineWidth = 1;
-  for (let gy = 0; gy <= 3; gy++) {
-    const yy = padT + (gy / 3) * plotH;
+  ctx.fillStyle = c.inkSoft;
+  ctx.font = '10px ui-monospace, "SF Mono", Consolas, monospace';
+  ctx.textAlign = 'left';
+  ticks.forEach(v => {
+    const yy = y(v);
     ctx.beginPath(); ctx.moveTo(padL, yy + 0.5); ctx.lineTo(padL + plotW, yy + 0.5); ctx.stroke();
-  }
+    ctx.fillText(v + 'x', padL + 2, yy - 3);
+  });
 
   function line(key, color, width) {
     ctx.beginPath();
@@ -953,7 +965,7 @@ function updateBacktestView() {
   renderMetricsTable(metrics);
   drawBacktestChart(withCum(windowData));
   document.getElementById('btChartLabel').textContent =
-    `CUMULATIVE RETURN · ${windowData[0].DateTime} – ${windowData[windowData.length - 1].DateTime}`;
+    `CUMULATIVE RETURN (LOG SCALE) · ${windowData[0].DateTime} – ${windowData[windowData.length - 1].DateTime}`;
 }
 
 toggleBtn.addEventListener('click', () => {
