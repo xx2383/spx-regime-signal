@@ -331,7 +331,7 @@ canvas { width: 100%; display: block; }
 <div class="card">
   <div class="masthead">
     <span class="eyebrow">S&amp;P 500 &middot; Market Regime Model</span>
-    <nav class="nav"><a href="allocation.html">Allocation</a><a href="framework.html">Framework</a><a href="about.html">About</a></nav>
+    <nav class="nav"><a href="allocation.html">Allocation</a><a href="https://github.com/xx2383/regime-aware-allocation/blob/main/ALGORITHM.md" target="_blank" rel="noopener">Algorithm &#8599;</a><a href="about.html">About</a></nav>
     <span class="asof">as of 2026-12-08</span>
   </div>
   <div class="headline">
@@ -344,7 +344,7 @@ canvas { width: 100%; display: block; }
     <span>S&amp;P 500 total-return index</span>
     <span class="value">16,312.88</span>
   </div>
-  <div class="forecast-note">This is the forecast for the <strong>next trading session</strong>, generated from data through the 2026-12-08 close — not a call on 2026-12-08 itself. See <a href="about.html" style="color:var(--accent)">About</a> for what this signal is (and isn't) meant for.</div>
+  <div class="forecast-note">Forecast for the <strong>next trading session</strong>, from data through the 2026-12-08 close. See <a href="about.html" style="color:var(--accent)">About</a>.</div>
 
   <div class="lookback-row">
     <span class="period-label">Lookback</span>
@@ -367,14 +367,14 @@ canvas { width: 100%; display: block; }
     </div>
     <canvas id="mainChart" width="1320" height="280"></canvas>
     <canvas id="brushChart" width="1320" height="56"></canvas>
-    <div class="zoom-hint">Drag the strip below to zoom &middot; drag inside the selection to pan &middot; double-click to reset &middot; the selected range also drives the backtest window below</div>
+    <div class="zoom-hint">Drag the strip to zoom or pan; double-click to reset. The range also sets the backtest window.</div>
     <div class="tooltip" id="tooltip"></div>
   </div>
 
   <div class="facts">
     <div class="fact"><div class="k">Position</div><div class="v" id="positionFact">1 (hold the index)</div></div>
     <div class="fact"><div class="k">Model last retrained</div><div class="v">2026-07-01</div></div>
-    <div class="fact"><div class="k">Signal generated</div><div class="v">2026-12-09 05:29:55</div></div>
+    <div class="fact"><div class="k">Signal generated</div><div class="v">2026-12-09 06:02:14</div></div>
   </div>
 
   <div class="backtest-toggle-row">
@@ -401,7 +401,7 @@ canvas { width: 100%; display: block; }
       <option value="30">Extension &middot; N=30</option>
       </select>
     </div>
-    <div style="padding: 0 28px 8px; font-size: 11px; color: var(--ink-soft);">Strategy returns are net of a 5bps one-way trading cost charged on each position change, and cash earns the 3-month Treasury bill rate; the benchmark is the S&amp;P 500 total-return index (buy &amp; hold).</div>
+    <div style="padding: 0 28px 8px; font-size: 11px; color: var(--ink-soft);">Net of 5 bps per position change; cash earns the 3-month T-bill rate. Benchmark: S&amp;P 500 total return, buy &amp; hold.</div>
     <div style="padding: 4px 28px 8px; overflow-x:auto;">
       <table class="metrics-table">
         <thead><tr><th>Metric</th><th>S&amp;P 500 (buy &amp; hold)</th><th id="strategyColHead">0/1 strategy</th></tr></thead>
@@ -420,10 +420,10 @@ canvas { width: 100%; display: block; }
     </div>
   </div>
 
-  <div class="note">Every point in the history is a genuine walk-forward forecast: the model is refit every six months and each day's forecast uses only information available at that date's close. The main signal confirms the model's forecast over five consecutive days before the position changes.</div>
+  <div class="note">Every point is a walk-forward forecast: refit every six months, using only information up to that close. The main signal needs five consecutive days to confirm.</div>
   <div class="footer">
-    Jump-model regime classifier (penalized K-means &rarr; XGBoost) &middot; S&amp;P 500 total return, VIX and VBMFX via yfinance and the paper's frozen data (see About for how this differs slightly from the paper) &middot; T10Y2Y, DGS2, DGS3MO via FRED<br>
-    Full walk-forward history last rebuilt 2026-12-09 05:29:55 &middot; backtest metrics computed 2026-12-09 05:30:41<br>
+    Data: S&amp;P 500 total return, VIX, VBMFX (yfinance, paper's frozen data); yields and T-bill rate (FRED)<br>
+    History rebuilt 2026-12-09 06:02:14 &middot; metrics 2026-12-09 06:03:19<br>
     Position/return data: <a href="data/SP500_positions.csv">S&amp;P 500 (CSV)</a>
   </div>
 </div>

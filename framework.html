@@ -118,66 +118,17 @@ section li { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin-bott
 <div class="card">
   <div class="masthead">
     <span class="eyebrow">S&amp;P 500 &middot; Market Regime Model</span>
-    <nav class="nav"><a href="index.html">Signal</a><a href="allocation.html">Allocation</a><a href="framework.html" class="current">Framework</a><a href="about.html">About</a></nav>
+    <nav class="nav"><a href="index.html">Signal</a><a href="allocation.html">Allocation</a><a href="https://github.com/xx2383/regime-aware-allocation/blob/main/ALGORITHM.md" target="_blank" rel="noopener">Algorithm &#8599;</a><a href="about.html">About</a></nav>
   </div>
   
 <h1>Model framework</h1>
-<p class="subtitle">A two-stage jump model &rarr; classifier pipeline, retrained on a rolling window.</p>
-
-<div class="pipeline">
-  <div class="stage">
-    <div class="stage-num">1</div>
-    <div class="stage-body">
-      <div class="stage-title">Market &amp; macro data</div>
-      <div class="stage-desc">S&amp;P 500 total-return index, VIX, a bond fund (VBMFX, price levels) &middot; Treasury yields and yield-curve slope from FRED</div>
-    </div>
-  </div>
-  <div class="arrow">&darr;</div>
-  <div class="stage">
-    <div class="stage-num">2</div>
-    <div class="stage-body">
-      <div class="stage-title">Feature engineering</div>
-      <div class="stage-desc">EWMA mean return &amp; Sortino ratio (5/10/21-day), downside deviation (5/21-day) &middot; yield-curve slope &middot; VIX level &middot; S&amp;P 500&ndash;bond rolling return correlation</div>
-    </div>
-  </div>
-  <div class="arrow">&darr;</div>
-  <div class="stage">
-    <div class="stage-num">3</div>
-    <div class="stage-body">
-      <div class="stage-title">Stage 1 &mdash; Statistical jump model</div>
-      <div class="stage-desc">Penalized K-means clusters historical days into <span class="tag bull">bullish</span> / <span class="tag bear">bearish</span> regimes, with a persistence penalty that discourages noisy day-to-day flipping</div>
-    </div>
-  </div>
-  <div class="arrow">&darr;</div>
-  <div class="stage">
-    <div class="stage-num">4</div>
-    <div class="stage-body">
-      <div class="stage-title">Stage 2 &mdash; XGBoost classifier</div>
-      <div class="stage-desc">Learns to predict the jump model's regime label from the feature set, so regimes can be forecast forward rather than only labeled in hindsight</div>
-    </div>
-  </div>
-  <div class="arrow">&darr;</div>
-  <div class="stage">
-    <div class="stage-num">5</div>
-    <div class="stage-body">
-      <div class="stage-title">Rolling walk-forward retraining</div>
-      <div class="stage-desc">15-year training window, retrained every 6 months, hyperparameters selected on a held-out validation slice &mdash; each forecast uses only information available at that point in time</div>
-    </div>
-  </div>
-  <div class="arrow">&darr;</div>
-  <div class="stage stage-final">
-    <div class="stage-num">6</div>
-    <div class="stage-body">
-      <div class="stage-title">Daily forecast &rarr; position</div>
-      <div class="stage-desc"><span class="tag bull">Bullish</span> &rarr; hold the S&amp;P 500 &middot; <span class="tag bear">Bearish</span> &rarr; hold cash (earning the Treasury bill rate). The main signal confirms the forecast over five consecutive days before the position changes</div>
-    </div>
-  </div>
-</div>
-
-<p style="padding: 0 28px; font-size: 13px; color: var(--ink-soft);">See <a href="about.html" style="color:var(--accent)">About</a> for what this is (and isn't) meant for, and its known limitations.</p>
+<p class="subtitle">A jump model feeding an XGBoost classifier, retrained on a rolling window.</p>
+<section>
+  <p><a href="https://github.com/xx2383/regime-aware-allocation/blob/main/ALGORITHM.md" style="color:var(--accent)">Read the algorithm on GitHub &rarr;</a></p>
+</section>
 
   <div class="footer">
-    Jump-model regime classifier (penalized K-means &rarr; XGBoost) &middot; S&amp;P 500 total return, VIX and VBMFX via yfinance and the paper's frozen data &middot; T10Y2Y, DGS2, DGS3MO via FRED &middot; <a href="index.html">&larr; back to signal</a> &middot; <a href="allocation.html">allocation</a>
+    Data: S&amp;P 500 total return, VIX, VBMFX (yfinance, paper's frozen data); yields and T-bill rate (FRED) &middot; <a href="index.html">&larr; signal</a> &middot; <a href="allocation.html">allocation</a>
   </div>
 </div>
 </body>

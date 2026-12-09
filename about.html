@@ -99,69 +99,48 @@ section li { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin-bott
 <div class="card">
   <div class="masthead">
     <span class="eyebrow">S&amp;P 500 &middot; Market Regime Model</span>
-    <nav class="nav"><a href="index.html">Signal</a><a href="allocation.html">Allocation</a><a href="framework.html">Framework</a><a href="about.html" class="current">About</a></nav>
+    <nav class="nav"><a href="index.html">Signal</a><a href="allocation.html">Allocation</a><a href="https://github.com/xx2383/regime-aware-allocation/blob/main/ALGORITHM.md" target="_blank" rel="noopener">Algorithm &#8599;</a><a href="about.html" class="current">About</a></nav>
   </div>
   
-<h1>About this signal</h1>
-<p class="subtitle">What this model is trying to do, and what it isn't.</p>
+<h1>About</h1>
+<p class="subtitle">What the signal is, and what it isn't.</p>
 
 <section>
   <h2>Purpose</h2>
-  <p>The goal here is not to maximize returns. It's to sidestep the worst outcomes. The model
-  tries to identify when the S&amp;P 500 has entered a persistently unfavorable (bearish) regime, so that
-  instead of riding out a severe drawdown, you can hold cash or reallocate elsewhere until
-  conditions improve. Historically this has meant giving up some upside during choppy or
-  ambiguous periods, in exchange for avoiding the deepest, most damaging drawdowns (2008,
-  2020, and similar episodes).</p>
+  <p>Not to maximize returns, but to avoid the deepest drawdowns: the model flags when a market has entered a persistent
+  bearish regime, so you can move to cash or elsewhere. The cost is some upside in choppy periods.</p>
 </section>
 
 <section>
-  <h2>How to read the signal</h2>
-  <p>The label shown on the signal page is a forecast for the <strong>next trading session</strong>,
-  built from data through the most recent close &mdash; it is not a statement about the day
-  already shown. If the page says "Bearish" as of a given date, that reflects the model's
-  read on the session that follows, based on everything known up to that date's close.</p>
+  <h2>Reading the signal</h2>
+  <p>The label is a forecast for the <strong>next trading session</strong>, from data through the latest close.</p>
 </section>
 
 <section>
   <h2>Limitations</h2>
   <ul>
-    <li><strong>Trading costs are an assumption.</strong> The backtest charges a one-way cost of
-    5 basis points on every change of position, and cash earns the 3-month Treasury bill rate.
-    Slippage and market impact are not modeled, and actual costs can be higher, especially for
-    large positions.</li>
-    <li><strong>No liquidity modeling.</strong> Position changes are assumed to execute at the
-    closing price with unlimited size.</li>
-    <li><strong>Single asset.</strong> This is built and tested on the S&amp;P 500 total-return index alone. It has not been
-    validated as a general-purpose regime signal for other assets.</li>
-    <li><strong>Model instability near the live edge.</strong> The most recent walk-forward
-    windows can be noisier than the long-run historical average &mdash; treat recent regime
-    flips with appropriate skepticism.</li>
+    <li>Costs are assumed: 5 bps per trade for stocks, 7 bps for bonds; cash earns the 3-month T-bill rate. No slippage or liquidity limits.</li>
+    <li>Tested only on the S&amp;P 500 and one bond fund.</li>
+    <li>The newest walk-forward windows can be noisier; treat recent flips with care.</li>
+    <li>The bond signal is weak: Sharpe about 0.36, no better than holding the fund.</li>
   </ul>
 </section>
 
 <section>
-  <h2>Relation to the paper</h2>
-  <p>The model is the one in the paper &ldquo;Regime-Aware Asset Allocation&rdquo; (code and figures:
-  <a href="https://github.com/xx2383/regime-aware-allocation" style="color:var(--accent)">regime-aware-allocation</a>),
-  with one data difference. The paper uses the Bloomberg U.S. Aggregate Bond total-return index to compute the
-  rolling equity&ndash;bond return-correlation feature (252-day, daily returns). That index is not publicly available, so this page uses the Vanguard Total
-  Bond Market Index Fund (VBMFX, dividend-adjusted), which tracks the same market, for the whole history. The signal here
-  therefore differs slightly from the paper&rsquo;s: over the paper&rsquo;s 2007&ndash;August 2025 sample, 97% of the days on
-  the main (5-day confirmed) position agree, and the strategy&rsquo;s Sharpe ratio is about 0.85 here versus 0.88 in the paper
-  (S&amp;P 500 buy-and-hold: 0.57). Small input differences can flip a few isolated days of the underlying forecast, so these
-  figures move slightly from one rebuild to the next. The S&amp;P 500 and VIX series are the same as the paper&rsquo;s.</p>
+  <h2>Paper</h2>
+  <p>The model is from &ldquo;Regime-Aware Asset Allocation&rdquo; (<a href="https://github.com/xx2383/regime-aware-allocation" style="color:var(--accent)">code</a>).
+  One data difference: the paper uses Bloomberg&rsquo;s U.S. Aggregate index, which is not public, so this site uses VBMFX.
+  S&amp;P 500 positions match the paper on 97% of days (2007&ndash;Aug 2025); Sharpe is about 0.85 here vs 0.88 in the paper
+  (buy-and-hold 0.57), and moves slightly between rebuilds.</p>
 </section>
 
 <div class="callout">
-  <strong>Not investment advice.</strong> This page is shared for informational and educational
-  purposes only. It is not a recommendation to buy, sell, or hold any security. We accept no
-  responsibility or liability for trading decisions anyone else makes based on this signal or
-  the backtest results shown here. Do your own research.
+  <strong>Not investment advice.</strong> For information only, not a recommendation to buy, sell or hold anything.
+  No liability is accepted for decisions based on this page.
 </div>
 
   <div class="footer">
-    Jump-model regime classifier (penalized K-means &rarr; XGBoost) &middot; S&amp;P 500 total return, VIX and VBMFX via yfinance and the paper's frozen data &middot; T10Y2Y, DGS2, DGS3MO via FRED &middot; <a href="index.html">&larr; back to signal</a> &middot; <a href="allocation.html">allocation</a>
+    Data: S&amp;P 500 total return, VIX, VBMFX (yfinance, paper's frozen data); yields and T-bill rate (FRED) &middot; <a href="index.html">&larr; signal</a> &middot; <a href="allocation.html">allocation</a>
   </div>
 </div>
 </body>
